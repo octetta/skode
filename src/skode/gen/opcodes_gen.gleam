@@ -4,10 +4,15 @@ import gleam/list
 import gleam/string
 
 pub type CommandInfo {
-  CommandInfo(cmd: String, alt: String, group: String, summary: String)
+  CommandInfo(
+    cmd: String,
+    alt: String,
+    group: String,
+    summary: String,
+  )
 }
 
-pub const total_commands = 718
+pub const total_commands = 723
 
 pub const all_commands: List(String) = [
   "%",
@@ -462,6 +467,7 @@ pub const all_commands: List(String) = [
   "pattern_state_set",
   "pattern_step_query",
   "pattern_text",
+  "pause",
   "pb",
   "pd",
   "performance_reset",
@@ -544,6 +550,7 @@ pub const all_commands: List(String) = [
   "repeat_macro",
   "repeat_macro_ticks",
   "repeat_ticks",
+  "resume",
   "return_push",
   "return_query",
   "ring_mod",
@@ -567,6 +574,9 @@ pub const all_commands: List(String) = [
   "scene_cue",
   "scene_define",
   "scene_now",
+  "scene_pause",
+  "scene_resume",
+  "scene_stop",
   "scope_event",
   "scope_start",
   "scope_status",
@@ -734,17 +744,15 @@ pub fn complete(prefix: String) -> List(String) {
   case prefix {
     "" -> []
     _ -> {
-      let exact =
-        list.filter(all_commands, fn(c) { string.starts_with(c, prefix) })
+      let exact = list.filter(all_commands, fn(c) { string.starts_with(c, prefix) })
       case exact {
         [_, ..] -> exact
         [] -> {
           let lower = string.lowercase(prefix)
-          list.filter(all_commands, fn(c) {
-            string.starts_with(string.lowercase(c), lower)
-          })
+          list.filter(all_commands, fn(c) { string.starts_with(string.lowercase(c), lower) })
         }
       }
     }
   }
 }
+

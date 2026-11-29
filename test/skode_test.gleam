@@ -5,6 +5,7 @@ import skode.{
   type Op, Beats, Chunk, Command, Defer, Generic, Lit, MacroDef, MasterVolume,
   Note, Rest, Seconds, Tie, Value,
 }
+import skode/automation
 import skode/delay
 import skode/gen/delay_gen
 import skode/gen/diff_gen
@@ -548,6 +549,53 @@ pub fn main() {
       "filter drive roundtrip",
       skode.ops_to_string([skode.filter_drive(2.0)]),
       "jd 2",
+    ),
+    // voice noise mix and noise source
+    check(
+      "voice to_skode with noise mix and noise source",
+      {
+        let v =
+          voice.Voice(
+            ..voice.default(0),
+            mix: voice.Mix(..{ voice.default(0) }.mix, noise_mix: 0.45, noise_source: 1),
+          )
+        let s = voice.to_skode(v)
+        string.contains(s, "nm0.45") && string.contains(s, "ns1")
+      },
+      True,
+    ),
+    check(
+      "voice diff_skode with noise changes",
+      {
+        let v0 = voice.default(0)
+        let v1 =
+          voice.Voice(
+            ..v0,
+            mix: voice.Mix(..v0.mix, noise_mix: 0.8, noise_source: 1),
+          )
+        let diffs = voice.diff_skode(v0, v1)
+        list.any(diffs, fn(s) { string.contains(s, "nm0.8") && string.contains(s, "ns1") })
+      },
+      True,
+    ),
+    // automation module tests
+    check(
+      "automation linear_ramp serialization",
+      {
+        let ramp = automation.linear_ramp(1, automation.PitchBend, 0.0, 0.5, 0.125)
+        automation.to_skode(ramp)
+      },
+      "[ set bend 0, ramp bend 0.5 in 0.125 linear, end ] 1 auto!",
+    ),
+    check(
+      "automation step opcodes",
+      {
+        automation.auto_start(0) == "as 0"
+        && automation.auto_stop(1) == "ap 1"
+        && automation.auto_attach(0, 5) == "aa 0 5"
+        && automation.auto_detach(2) == "ad 2"
+      },
+      True,
     ),
   ]
   let failed = list.filter(results, fn(r) { !r }) |> list.length

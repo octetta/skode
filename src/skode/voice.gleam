@@ -71,6 +71,8 @@ pub type Mix {
     mute: Bool,
     record_track: Int,
     delay_send: Float,
+    noise_mix: Float,
+    noise_source: Int,
   )
 }
 
@@ -135,6 +137,8 @@ pub fn default(voice_id: Int) -> Voice {
       mute: False,
       record_track: 0,
       delay_send: 0.0,
+      noise_mix: 0.0,
+      noise_source: 0,
     ),
     modulation: Modulation(
       glissando: None,
@@ -211,6 +215,14 @@ pub fn to_skode(voice: Voice) -> String {
     },
     case voice.mix.delay_send >. 0.0 {
       True -> "ds" <> param.format_float(voice.mix.delay_send)
+      False -> ""
+    },
+    case voice.mix.noise_mix >. 0.0 {
+      True -> "nm" <> param.format_float(voice.mix.noise_mix)
+      False -> ""
+    },
+    case voice.mix.noise_source != 0 {
+      True -> "ns" <> int.to_string(voice.mix.noise_source)
       False -> ""
     },
   ]
@@ -343,6 +355,14 @@ pub fn diff_skode(old: Voice, new: Voice) -> List(String) {
   }
   let diffs = case old.mix.delay_send != new.mix.delay_send {
     True -> ["ds" <> param.format_float(new.mix.delay_send), ..diffs]
+    False -> diffs
+  }
+  let diffs = case old.mix.noise_mix != new.mix.noise_mix {
+    True -> ["nm" <> param.format_float(new.mix.noise_mix), ..diffs]
+    False -> diffs
+  }
+  let diffs = case old.mix.noise_source != new.mix.noise_source {
+    True -> ["ns" <> int.to_string(new.mix.noise_source), ..diffs]
     False -> diffs
   }
 
@@ -541,6 +561,8 @@ pub fn from_engine(v: voice_gen.Voice) -> Voice {
       mute: v.disconnect != 0,
       record_track: v.record,
       delay_send: v.delay_send,
+      noise_mix: 0.0,
+      noise_source: 0,
     ),
     modulation: Modulation(
       glissando: glissando,

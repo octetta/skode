@@ -4,12 +4,7 @@ import gleam/list
 import gleam/string
 
 pub type CommandInfo {
-  CommandInfo(
-    cmd: String,
-    alt: String,
-    group: String,
-    summary: String,
-  )
+  CommandInfo(cmd: String, alt: String, group: String, summary: String)
 }
 
 pub const total_commands = 723
@@ -744,15 +739,17 @@ pub fn complete(prefix: String) -> List(String) {
   case prefix {
     "" -> []
     _ -> {
-      let exact = list.filter(all_commands, fn(c) { string.starts_with(c, prefix) })
+      let exact =
+        list.filter(all_commands, fn(c) { string.starts_with(c, prefix) })
       case exact {
         [_, ..] -> exact
         [] -> {
           let lower = string.lowercase(prefix)
-          list.filter(all_commands, fn(c) { string.starts_with(string.lowercase(c), lower) })
+          list.filter(all_commands, fn(c) {
+            string.starts_with(string.lowercase(c), lower)
+          })
         }
       }
     }
   }
 }
-

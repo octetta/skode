@@ -557,7 +557,11 @@ pub fn main() {
         let v =
           voice.Voice(
             ..voice.default(0),
-            mix: voice.Mix(..{ voice.default(0) }.mix, noise_mix: 0.45, noise_source: 1),
+            mix: voice.Mix(
+              ..{ voice.default(0) }.mix,
+              noise_mix: 0.45,
+              noise_source: 1,
+            ),
           )
         let s = voice.to_skode(v)
         string.contains(s, "nm0.45") && string.contains(s, "ns1")
@@ -574,7 +578,9 @@ pub fn main() {
             mix: voice.Mix(..v0.mix, noise_mix: 0.8, noise_source: 1),
           )
         let diffs = voice.diff_skode(v0, v1)
-        list.any(diffs, fn(s) { string.contains(s, "nm0.8") && string.contains(s, "ns1") })
+        list.any(diffs, fn(s) {
+          string.contains(s, "nm0.8") && string.contains(s, "ns1")
+        })
       },
       True,
     ),
@@ -582,7 +588,8 @@ pub fn main() {
     check(
       "automation linear_ramp serialization",
       {
-        let ramp = automation.linear_ramp(1, automation.PitchBend, 0.0, 0.5, 0.125)
+        let ramp =
+          automation.linear_ramp(1, automation.PitchBend, 0.0, 0.5, 0.125)
         automation.to_skode(ramp)
       },
       "[ set bend 0, ramp bend 0.5 in 0.125 linear, end ] 1 auto!",

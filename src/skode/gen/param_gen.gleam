@@ -107,6 +107,22 @@ pub fn clamp_noise_sample(val: Float) -> Float {
   float.clamp(val, min_noise_sample, max_noise_sample)
 }
 
+pub const min_noise_mix = 0.0
+
+pub const max_noise_mix = 1.0
+
+pub fn clamp_noise_mix(val: Float) -> Float {
+  float.clamp(val, min_noise_mix, max_noise_mix)
+}
+
+pub const min_noise_source = 0
+
+pub const max_noise_source = 1
+
+pub fn clamp_noise_source(val: Int) -> Int {
+  int.clamp(val, min_noise_source, max_noise_source)
+}
+
 pub const min_mip_level = -1
 
 pub const max_mip_level = 7

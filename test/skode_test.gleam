@@ -45,14 +45,14 @@ pub fn main() {
   let results = [
     // package and aligned engine versions
     check("skode package version", skode.version, "3.0.0"),
-    check("aligned pulp version", skode.pulp_version, "3.0.0"),
+    check("aligned pulp version", skode.pulp_version, "5.0.0"),
     check(
       "2.1.0 opcodes dictionary loaded",
       opcodes_gen.total_commands >= 600,
       True,
     ),
     check("2.1.0 tab completion for pw", opcodes_gen.complete("pw"), [
-      "pw", "pwd", "pwm_env", "pwm_env_depth", "pwm_mod", "pwt",
+      "pw", "pwd", "pwm_env", "pwm_env_depth", "pwm_env_we", "pwm_mod", "pwt",
     ]),
     check("2.1.0 tab completion for w>p", opcodes_gen.complete("w>p"), ["w>p"]),
     check("2.1.0 tab completion for vox?", opcodes_gen.complete("vox?"), [

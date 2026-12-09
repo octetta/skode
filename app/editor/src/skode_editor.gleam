@@ -591,11 +591,11 @@ fn set_voice_envelopes(
 
 fn format_adsr(env: Envelope) -> String {
   param.format_float(env.attack)
-  <> ", "
+  <> ","
   <> param.format_float(env.decay)
-  <> ", "
+  <> ","
   <> param.format_float(env.sustain)
-  <> ", "
+  <> ","
   <> param.format_float(env.release)
 }
 
@@ -2155,7 +2155,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           let cmd =
             "v"
             <> int.to_string(voice_id)
-            <> " t "
+            <> " t"
             <> format_adsr(default_amp_env())
           #(m, dispatch_skode_effect(cmd))
         }
@@ -2167,7 +2167,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           let cmd =
             "v"
             <> int.to_string(voice_id)
-            <> " kt "
+            <> " kt"
             <> format_adsr(default_filter_env())
           #(m, dispatch_skode_effect(cmd))
         }
@@ -2327,7 +2327,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.amp_env, attack: float.clamp(val, 0.001, 10.0))
       let updated_envs = VoiceEnvelopes(..envs, amp_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " t " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " t" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 
@@ -2337,7 +2337,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.amp_env, decay: float.clamp(val, 0.001, 10.0))
       let updated_envs = VoiceEnvelopes(..envs, amp_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " t " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " t" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 
@@ -2347,7 +2347,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.amp_env, sustain: float.clamp(val, 0.0, 1.0))
       let updated_envs = VoiceEnvelopes(..envs, amp_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " t " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " t" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 
@@ -2357,7 +2357,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.amp_env, release: float.clamp(val, 0.0, 10.0))
       let updated_envs = VoiceEnvelopes(..envs, amp_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " t " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " t" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 
@@ -2367,7 +2367,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.filter_env, attack: float.clamp(val, 0.001, 10.0))
       let updated_envs = VoiceEnvelopes(..envs, filter_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " kt " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " kt" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 
@@ -2377,7 +2377,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.filter_env, decay: float.clamp(val, 0.001, 10.0))
       let updated_envs = VoiceEnvelopes(..envs, filter_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " kt " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " kt" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 
@@ -2387,7 +2387,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.filter_env, sustain: float.clamp(val, 0.0, 1.0))
       let updated_envs = VoiceEnvelopes(..envs, filter_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " kt " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " kt" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 
@@ -2397,7 +2397,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Envelope(..envs.filter_env, release: float.clamp(val, 0.0, 10.0))
       let updated_envs = VoiceEnvelopes(..envs, filter_env: next_env)
       let next_m = set_voice_envelopes(model, vid, updated_envs)
-      let cmd = "v" <> int.to_string(vid) <> " kt " <> format_adsr(next_env)
+      let cmd = "v" <> int.to_string(vid) <> " kt" <> format_adsr(next_env)
       #(next_m, dispatch_skode_effect(cmd))
     }
 

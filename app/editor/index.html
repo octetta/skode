@@ -74,14 +74,14 @@
       color: var(--code-color) !important;
     }
   </style>
-  <!-- Load real Skred 2.1.0 C Engine & Skode 2.1.0 Command Autocompletion -->
-  <script src="./skode_commands.js?v=2.1.0"></script>
-  <script src="./wasm/skred_api.js?v=2.1.0"></script>
+  <!-- Load real sk3 C Engine & Skode Command Autocompletion -->
+  <script src="./skode_commands.js?v=5.0.2"></script>
+  <script src="./wasm/skred_api.js?v=5.0.2"></script>
 </head>
 <body>
   <div id="app"></div>
   <script type="module">
-    import { main } from "./build/dev/javascript/skode_editor/skode_editor.mjs";
+    import { main } from "./build/dev/javascript/skode_editor/skode_editor.mjs?v=5.0.2";
     main();
   </script>
 </body>

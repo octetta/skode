@@ -47,6 +47,7 @@ jobs:
         run: |
           mkdir -p dist
           cp app/editor/index.html dist/
+          sed -i "s|?v=5.0.2|?v=${GITHUB_SHA::8}|g" dist/index.html
           cp app/editor/coi-serviceworker.js dist/ 2>/dev/null || true
           cp -r app/editor/wasm dist/
           mkdir -p dist/build/dev

@@ -619,31 +619,31 @@ fn parse_adsr_token(str: String, default: Envelope) -> Envelope {
   case parts {
     [a, d, s, r, ..] ->
       Envelope(
-        attack: float.clamp(parse_float(a, default.attack), 0.001, 10.0),
-        decay: float.clamp(parse_float(d, default.decay), 0.001, 10.0),
-        sustain: float.clamp(parse_float(s, default.sustain), 0.0, 1.0),
-        release: float.clamp(parse_float(r, default.release), 0.0, 10.0),
+        attack: float.clamp(parse_float(a, 0.0), 0.0, 10.0),
+        decay: float.clamp(parse_float(d, 0.0), 0.0, 10.0),
+        sustain: float.clamp(parse_float(s, 0.0), 0.0, 1.0),
+        release: float.clamp(parse_float(r, 0.0), 0.0, 10.0),
       )
     [a, d, s] ->
       Envelope(
-        attack: float.clamp(parse_float(a, default.attack), 0.001, 10.0),
-        decay: float.clamp(parse_float(d, default.decay), 0.001, 10.0),
-        sustain: float.clamp(parse_float(s, default.sustain), 0.0, 1.0),
-        release: default.release,
+        attack: float.clamp(parse_float(a, 0.0), 0.0, 10.0),
+        decay: float.clamp(parse_float(d, 0.0), 0.0, 10.0),
+        sustain: float.clamp(parse_float(s, 0.0), 0.0, 1.0),
+        release: 0.0,
       )
     [a, d] ->
       Envelope(
-        attack: float.clamp(parse_float(a, default.attack), 0.001, 10.0),
-        decay: float.clamp(parse_float(d, default.decay), 0.001, 10.0),
-        sustain: default.sustain,
-        release: default.release,
+        attack: float.clamp(parse_float(a, 0.0), 0.0, 10.0),
+        decay: float.clamp(parse_float(d, 0.0), 0.0, 10.0),
+        sustain: 0.0,
+        release: 0.0,
       )
     [a] ->
       Envelope(
-        attack: float.clamp(parse_float(a, default.attack), 0.001, 10.0),
-        decay: default.decay,
-        sustain: default.sustain,
-        release: default.release,
+        attack: float.clamp(parse_float(a, 0.0), 0.0, 10.0),
+        decay: 0.0,
+        sustain: 0.0,
+        release: 0.0,
       )
     _ -> default
   }

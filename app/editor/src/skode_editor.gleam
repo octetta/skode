@@ -600,6 +600,15 @@ fn format_adsr(env: Envelope) -> String {
   <> param.format_float(env.release)
 }
 
+fn raw_text_attrs() -> List(attribute.Attribute(Msg)) {
+  [
+    attribute.attribute("autocapitalize", "off"),
+    attribute.attribute("autocorrect", "off"),
+    attribute.attribute("autocomplete", "off"),
+    attribute.attribute("spellcheck", "false"),
+  ]
+}
+
 fn parse_adsr_token(str: String, default: Envelope) -> Envelope {
   let normalized = string.replace(str, " ", ",")
   let parts =
@@ -8320,6 +8329,7 @@ fn render_pill_specific_controls(
                 #("border-radius", "6px"),
                 #("font-size", "12px"),
               ]),
+              ..raw_text_attrs()
             ]),
             button(
               [
@@ -10383,6 +10393,7 @@ fn render_parameter_palette(model: Model) -> Element(Msg) {
                   #("font-size", "13px"),
                   #("box-sizing", "border-box"),
                 ]),
+                ..raw_text_attrs()
               ]),
             ]),
             // Swatches Grid
@@ -10642,6 +10653,7 @@ fn render_skode_command_entry(model: Model, skode_cmd: String) -> Element(Msg) {
               #("font-family", "monospace"),
               #("font-size", "13px"),
             ]),
+            ..raw_text_attrs()
           ]),
           button(
             [
@@ -12032,6 +12044,7 @@ fn render_pattern_sequencer(model: Model) -> Element(Msg) {
                       #("font-family", "monospace"),
                       #("font-size", "13px"),
                     ]),
+                    ..raw_text_attrs()
                   ]),
                   button(
                     [
@@ -13276,6 +13289,7 @@ fn render_macro_studio(model: Model) -> Element(Msg) {
                   #("font-family", "monospace"),
                   #("font-size", "14px"),
                 ]),
+                ..raw_text_attrs()
               ]),
               button(
                 [
@@ -13506,6 +13520,7 @@ fn render_ksynth_studio(model: Model) -> Element(Msg) {
                   #("font-family", "monospace"),
                   #("font-size", "14px"),
                 ]),
+                ..raw_text_attrs()
               ]),
               button(
                 [
@@ -15568,6 +15583,7 @@ fn render_streams_studio(model: Model) -> Element(Msg) {
                 #("box-sizing", "border-box"),
                 #("margin-bottom", "8px"),
               ]),
+              ..raw_text_attrs()
             ]),
             div(
               [
@@ -15920,6 +15936,7 @@ fn render_streams_studio(model: Model) -> Element(Msg) {
                       #("font-family", "monospace"),
                       #("font-size", "13px"),
                     ]),
+                    ..raw_text_attrs()
                   ]),
                 ],
               ),

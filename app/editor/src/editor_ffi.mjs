@@ -1060,3 +1060,65 @@ export function import_project_zip_dialog() {
   };
   input.click();
 }
+
+// -----------------------------------------------------------------------------
+// Adaptive Device Profile & Persistent Layout Preferences
+// -----------------------------------------------------------------------------
+
+const EDITOR_PREFS_KEY = "skode.editor.prefs.v1";
+
+export function detect_device_profile() {
+  if (typeof window === "undefined") return "desktop";
+  const w = window.innerWidth || 1280;
+  const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  if (w < 768) return "phone";
+  if (w < 1024 || (coarse && w < 1280)) return "tablet";
+  return "desktop";
+}
+
+export function load_editor_prefs() {
+  const prof = detect_device_profile();
+  const defPalette = prof === "phone" ? "0" : "1";
+  const defDensity = prof === "desktop" ? "compact" : "roomy";
+  const defStr = "dark|auto|" + defDensity + "|1|" + defPalette + "|0";
+  if (typeof localStorage === "undefined") return defStr;
+  try {
+    const raw = localStorage.getItem(EDITOR_PREFS_KEY);
+    if (!raw) return defStr;
+    const p = JSON.parse(raw);
+    const theme = p.theme === "light" ? "light" : "dark";
+    const layout = (p.layoutMode === "grid" || p.layoutMode === "compact" || p.layoutMode === "auto") ? p.layoutMode : "auto";
+    const density = p.gridDensity === "roomy" ? "roomy" : "compact";
+    const dock = p.dockPalette === false ? "0" : "1";
+    const palOpen = p.paletteOpen === false ? "0" : (p.paletteOpen === true ? "1" : defPalette);
+    const conOpen = p.showConsole === true ? "1" : "0";
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.theme = theme;
+      document.body.dataset.theme = theme;
+    }
+    return [theme, layout, density, dock, palOpen, conOpen].join("|");
+  } catch (_) {
+    return defStr;
+  }
+}
+
+export function save_editor_prefs(theme, layoutMode, gridDensity, dockPalette, paletteOpen, showConsole) {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(EDITOR_PREFS_KEY, JSON.stringify({
+      theme,
+      layoutMode,
+      gridDensity,
+      dockPalette: !!dockPalette,
+      paletteOpen: !!paletteOpen,
+      showConsole: !!showConsole,
+    }));
+  } catch (_) {}
+}
+
+export function clear_editor_prefs() {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.removeItem(EDITOR_PREFS_KEY);
+  } catch (_) {}
+}

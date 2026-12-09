@@ -75,6 +75,33 @@ fn read_vfs_text_file(_filename: String) -> String {
   ""
 }
 
+@external(javascript, "./editor_ffi.mjs", "detect_device_profile")
+fn detect_device_profile() -> String {
+  "desktop"
+}
+
+@external(javascript, "./editor_ffi.mjs", "load_editor_prefs")
+fn load_editor_prefs() -> String {
+  "dark|auto|compact|1|1|0"
+}
+
+@external(javascript, "./editor_ffi.mjs", "save_editor_prefs")
+fn save_editor_prefs(
+  _theme: String,
+  _layout_mode: String,
+  _grid_density: String,
+  _dock_palette: Bool,
+  _palette_open: Bool,
+  _show_console: Bool,
+) -> Nil {
+  Nil
+}
+
+@external(javascript, "./editor_ffi.mjs", "clear_editor_prefs")
+fn clear_editor_prefs() -> Nil {
+  Nil
+}
+
 fn copy_effect(txt: String) -> Effect(Msg) {
   effect.from(fn(dispatch) {
     copy_to_clipboard(txt)
@@ -206,6 +233,17 @@ pub type Theme {
   ThemeLight
 }
 
+pub type LayoutMode {
+  LayoutAuto
+  LayoutGrid
+  LayoutCompact
+}
+
+pub type GridDensity {
+  DensityCompact
+  DensityRoomy
+}
+
 pub type CommandLog {
   CommandLog(
     id: Int,
@@ -251,6 +289,10 @@ pub type Model {
     step_edit_index: Option(Int),
     step_edit_code: String,
     theme: Theme,
+    layout_mode: LayoutMode,
+    grid_density: GridDensity,
+    dock_palette: Bool,
+    device_profile: String,
     control_voice_events: Bool,
     control_pattern_events: Bool,
     midi_channel_input: Int,
@@ -299,6 +341,12 @@ pub type Msg {
   // Palette Drawer
   TogglePalette
   SetPaletteSearch(String)
+  // Layout & Persistence
+  SetLayoutMode(LayoutMode)
+  SetGridDensity(GridDensity)
+  ToggleDockPalette
+  ResetLayout
+  ReleaseVoiceId(Int)
   // Parameter modifications (parameterized by voice_id: Int)
   UpdateVoiceWave(Int, Int)
   UpdateVoiceFreq(Int, Float)
@@ -496,6 +544,47 @@ pub fn init(_flags) -> #(Model, Effect(Msg)) {
       #(15, StreamSlot(15, 0, 0, "")),
     ])
 
+  let dev_profile = detect_device_profile()
+  let prefs_parts = string.split(load_editor_prefs(), "|")
+  let #(
+    saved_theme,
+    saved_layout,
+    saved_density,
+    saved_dock,
+    saved_pal_open,
+    saved_con_open,
+  ) = case prefs_parts {
+    [t_s, l_s, d_s, dk_s, po_s, co_s, ..] -> #(
+      case t_s {
+        "light" -> ThemeLight
+        _ -> ThemeDark
+      },
+      case l_s {
+        "grid" -> LayoutGrid
+        "compact" -> LayoutCompact
+        _ -> LayoutAuto
+      },
+      case d_s {
+        "roomy" -> DensityRoomy
+        _ -> DensityCompact
+      },
+      dk_s != "0",
+      po_s != "0",
+      co_s == "1",
+    )
+    _ -> #(
+      ThemeDark,
+      LayoutAuto,
+      case dev_profile {
+        "desktop" -> DensityCompact
+        _ -> DensityRoomy
+      },
+      True,
+      dev_profile != "phone",
+      False,
+    )
+  }
+
   let model =
     Model(
       editor_mode: ModeVoices,
@@ -513,10 +602,10 @@ pub fn init(_flags) -> #(Model, Effect(Msg)) {
           output: "sk3 Audio Engine initialized • 256 sparse voices ready",
         ),
       ],
-      show_console: False,
+      show_console: saved_con_open,
       pattern_pointer: 0,
       show_add_menu: None,
-      palette_open: True,
+      palette_open: saved_pal_open,
       palette_search: "",
       wave_search: "",
       voice_wave_search: dict.new(),
@@ -538,7 +627,11 @@ pub fn init(_flags) -> #(Model, Effect(Msg)) {
       macro_input: "",
       step_edit_index: None,
       step_edit_code: "",
-      theme: ThemeDark,
+      theme: saved_theme,
+      layout_mode: saved_layout,
+      grid_density: saved_density,
+      dock_palette: saved_dock,
+      device_profile: dev_profile,
       control_voice_events: False,
       control_pattern_events: False,
       midi_channel_input: 1,
@@ -588,6 +681,33 @@ fn set_voice_envelopes(
 ) -> Model {
   let updated = list.key_set(model.all_envelopes, voice_id, envs)
   Model(..model, all_envelopes: updated)
+}
+
+fn persist_prefs_effect(m: Model) -> Effect(Msg) {
+  effect.from(fn(_) {
+    let t_s = case m.theme {
+      ThemeDark -> "dark"
+      ThemeLight -> "light"
+    }
+    let l_s = case m.layout_mode {
+      LayoutAuto -> "auto"
+      LayoutGrid -> "grid"
+      LayoutCompact -> "compact"
+    }
+    let d_s = case m.grid_density {
+      DensityCompact -> "compact"
+      DensityRoomy -> "roomy"
+    }
+    save_editor_prefs(
+      t_s,
+      l_s,
+      d_s,
+      m.dock_palette,
+      m.palette_open,
+      m.show_console,
+    )
+    Nil
+  })
 }
 
 fn format_adsr(env: Envelope) -> String {
@@ -2082,7 +2202,51 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     }
 
     TogglePalette -> {
-      #(Model(..model, palette_open: !model.palette_open), effect.none())
+      let next_m = Model(..model, palette_open: !model.palette_open)
+      #(next_m, persist_prefs_effect(next_m))
+    }
+
+    SetLayoutMode(mode) -> {
+      let next_m = Model(..model, layout_mode: mode)
+      #(next_m, persist_prefs_effect(next_m))
+    }
+
+    SetGridDensity(density) -> {
+      let next_m = Model(..model, grid_density: density)
+      #(next_m, persist_prefs_effect(next_m))
+    }
+
+    ToggleDockPalette -> {
+      let next_m = Model(..model, dock_palette: !model.dock_palette)
+      #(next_m, persist_prefs_effect(next_m))
+    }
+
+    ResetLayout -> {
+      let def_density = case model.device_profile {
+        "desktop" -> DensityCompact
+        _ -> DensityRoomy
+      }
+      let next_m =
+        Model(
+          ..model,
+          layout_mode: LayoutAuto,
+          grid_density: def_density,
+          dock_palette: True,
+          palette_open: model.device_profile != "phone",
+          show_console: False,
+          notification: Some("Layout reset to device defaults"),
+        )
+      let clr_eff =
+        effect.from(fn(_) {
+          clear_editor_prefs()
+          Nil
+        })
+      #(next_m, clr_eff)
+    }
+
+    ReleaseVoiceId(vid) -> {
+      let cmd = "v" <> int.to_string(vid) <> " l0"
+      #(model, dispatch_skode_effect(cmd))
     }
 
     SetPaletteSearch(query) -> {
@@ -2992,7 +3156,8 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     }
 
     ToggleConsole -> {
-      #(Model(..model, show_console: !model.show_console), effect.none())
+      let next_m = Model(..model, show_console: !model.show_console)
+      #(next_m, persist_prefs_effect(next_m))
     }
 
     ClearConsoleLogs -> {
@@ -3824,6 +3989,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         ThemeDark -> ThemeLight
         ThemeLight -> ThemeDark
       }
+      let next_m = Model(..model, theme: next_theme)
       let theme_eff =
         dispatch_skode_effect(case next_theme {
           ThemeDark -> "-dark"
@@ -3839,7 +4005,10 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           })
           Nil
         })
-      #(Model(..model, theme: next_theme), effect.batch([theme_eff, wave_eff]))
+      #(
+        next_m,
+        effect.batch([theme_eff, wave_eff, persist_prefs_effect(next_m)]),
+      )
     }
 
     SubmitAudioList -> {
@@ -7281,6 +7450,23 @@ fn render_primary_voice_card(
               ],
               [text("▶ Play v" <> int.to_string(voice.id))],
             ),
+            button(
+              [
+                on_click(ReleaseVoiceId(voice.id)),
+                attribute.attribute("title", "Send note release (l0)"),
+                styles([
+                  #("padding", "4px 10px"),
+                  #("background", "var(--bg-card-subtle, #21262d)"),
+                  #("color", "#f0883e"),
+                  #("border", "1px solid #f0883e55"),
+                  #("border-radius", "4px"),
+                  #("font-size", "12px"),
+                  #("font-weight", "600"),
+                  #("cursor", "pointer"),
+                ]),
+              ],
+              [text("■ Stop")],
+            ),
             case list.any(model.pinned_pills, fn(pair) { pair.0 == voice.id }) {
               True ->
                 button(
@@ -8037,14 +8223,7 @@ fn render_pinned_inspectors(model: Model) -> Element(Msg) {
           ),
           div(
             [
-              styles([
-                #("display", "grid"),
-                #(
-                  "grid-template-columns",
-                  "repeat(auto-fit, minmax(360px, 1fr))",
-                ),
-                #("gap", "16px"),
-              ]),
+              attribute.class("sk-cards-grid"),
             ],
             list.index_map(pills, fn(pair, idx) {
               let #(vid, pid) = pair
@@ -10944,6 +11123,31 @@ fn int_slider_row(
   )
 }
 
+fn layout_seg_btn(active: Bool, label_txt: String, msg: Msg) -> Element(Msg) {
+  button(
+    [
+      on_click(msg),
+      type_("button"),
+      styles([
+        #("padding", "6px 10px"),
+        #("background", case active {
+          True -> "#1f6feb"
+          False -> "transparent"
+        }),
+        #("color", case active {
+          True -> "#ffffff"
+          False -> "var(--text-muted, #8b949e)"
+        }),
+        #("border", "none"),
+        #("font-size", "12px"),
+        #("font-weight", "600"),
+        #("cursor", "pointer"),
+      ]),
+    ],
+    [text(label_txt)],
+  )
+}
+
 fn render_studio_header(model: Model) -> Element(Msg) {
   header(
     [
@@ -10989,10 +11193,122 @@ fn render_studio_header(model: Model) -> Element(Msg) {
           styles([
             #("display", "flex"),
             #("align-items", "center"),
+            #("flex-wrap", "wrap"),
             #("gap", "8px"),
           ]),
         ],
         [
+          // Layout Mode Segmented Control
+          div(
+            [
+              styles([
+                #("display", "inline-flex"),
+                #("background", "var(--bg-card-subtle, #21262d)"),
+                #("border", "1px solid var(--border, #30363d)"),
+                #("border-radius", "6px"),
+                #("overflow", "hidden"),
+              ]),
+            ],
+            [
+              layout_seg_btn(
+                model.layout_mode == LayoutAuto,
+                "Auto",
+                SetLayoutMode(LayoutAuto),
+              ),
+              layout_seg_btn(
+                model.layout_mode == LayoutGrid,
+                "Grid",
+                SetLayoutMode(LayoutGrid),
+              ),
+              layout_seg_btn(
+                model.layout_mode == LayoutCompact,
+                "Stack",
+                SetLayoutMode(LayoutCompact),
+              ),
+            ],
+          ),
+          // Grid Density Toggle
+          button(
+            [
+              on_click(
+                SetGridDensity(case model.grid_density {
+                  DensityCompact -> DensityRoomy
+                  DensityRoomy -> DensityCompact
+                }),
+              ),
+              type_("button"),
+              attribute.attribute("title", "Toggle card grid density"),
+              styles([
+                #("padding", "6px 10px"),
+                #("background", "var(--bg-card-subtle, #21262d)"),
+                #("color", "var(--text-primary, #f0f6fc)"),
+                #("border", "1px solid var(--border, #30363d)"),
+                #("border-radius", "6px"),
+                #("font-size", "12px"),
+                #("font-weight", "600"),
+                #("cursor", "pointer"),
+              ]),
+            ],
+            [
+              text(case model.grid_density {
+                DensityCompact -> "▦ Dense"
+                DensityRoomy -> "▤ Roomy"
+              }),
+            ],
+          ),
+          // Dock Palette Sidebar Toggle (wide desktop)
+          button(
+            [
+              on_click(ToggleDockPalette),
+              type_("button"),
+              attribute.attribute(
+                "title",
+                "Dock Parameter Palette beside cards on wide screens",
+              ),
+              styles([
+                #("padding", "6px 10px"),
+                #("background", case model.dock_palette {
+                  True -> "#1f6feb33"
+                  False -> "var(--bg-card-subtle, #21262d)"
+                }),
+                #("color", case model.dock_palette {
+                  True -> "#58a6ff"
+                  False -> "var(--text-muted, #8b949e)"
+                }),
+                #("border", "1px solid var(--border, #30363d)"),
+                #("border-radius", "6px"),
+                #("font-size", "12px"),
+                #("font-weight", "600"),
+                #("cursor", "pointer"),
+              ]),
+            ],
+            [
+              text(case model.dock_palette {
+                True -> "◫ Docked"
+                False -> "▭ Stacked"
+              }),
+            ],
+          ),
+          button(
+            [
+              on_click(ResetLayout),
+              type_("button"),
+              attribute.attribute(
+                "title",
+                "Reset layout preferences to defaults",
+              ),
+              styles([
+                #("padding", "6px 10px"),
+                #("background", "var(--bg-card-subtle, #21262d)"),
+                #("color", "var(--text-muted, #8b949e)"),
+                #("border", "1px solid var(--border, #30363d)"),
+                #("border-radius", "6px"),
+                #("font-size", "12px"),
+                #("cursor", "pointer"),
+              ]),
+            ],
+            [text("↺ Layout")],
+          ),
           button(
             [
               on_click(ExportSessionZip),
@@ -11422,10 +11738,11 @@ fn render_voice_studio(model: Model) -> Element(Msg) {
     render_sparse_voice_bar(model),
     // 2. Side-by-Side Voice Cards Deck (Primary + Linked Voices Aside It)
     render_voice_deck(model),
-    // 3. Pinned Parameter Inspectors (Side-by-Side Deck)
-    render_pinned_inspectors(model),
-    // 4. Parameter Palette Dock (89 Parameters & Swatches)
-    render_parameter_palette(model),
+    // 3+4. Workbench: Pinned Parameter Inspectors + Dockable Palette Rail
+    div([attribute.class("sk-workbench")], [
+      div([], [render_pinned_inspectors(model)]),
+      div([attribute.class("sk-sidebar")], [render_parameter_palette(model)]),
+    ]),
     // 5. Sound Presets
     div(
       [
@@ -16190,12 +16507,32 @@ pub fn view(model: Model) -> Element(Msg) {
     )
   }
 
+  let effective_layout = case model.layout_mode {
+    LayoutAuto ->
+      case model.device_profile {
+        "phone" -> "compact"
+        _ -> "grid"
+      }
+    LayoutGrid -> "grid"
+    LayoutCompact -> "compact"
+  }
+
   div(
     [
       attribute.attribute("data-theme", case model.theme {
         ThemeDark -> "dark"
         ThemeLight -> "light"
       }),
+      attribute.attribute("data-layout", effective_layout),
+      attribute.attribute("data-density", case model.grid_density {
+        DensityCompact -> "compact"
+        DensityRoomy -> "roomy"
+      }),
+      attribute.attribute("data-dock", case model.dock_palette {
+        True -> "true"
+        False -> "false"
+      }),
+      attribute.attribute("data-device", model.device_profile),
       styles([
         #("background", bg_app),
         #("min-height", "100vh"),
@@ -16213,41 +16550,31 @@ pub fn view(model: Model) -> Element(Msg) {
       ]),
     ],
     [
-      div(
-        [
-          styles([
-            #("max-width", "1100px"),
-            #("margin", "0 auto"),
-            #("padding", "24px"),
-            #("font-family", "system-ui, -apple-system, sans-serif"),
-          ]),
-        ],
-        [
-          // Top Studio Header
-          render_studio_header(model),
-          // Master Bar (Volume, Tempo, Pointers, Auto-Sync)
-          render_master_bar(model),
-          // Mode Switcher Tabs (Voice Studio, Pattern Sequencer, Delay Matrix, KSynth)
+      div([attribute.class("sk-shell")], [
+        // Top Studio Header
+        render_studio_header(model),
+        // Master Bar (Volume, Tempo, Pointers, Auto-Sync)
+        render_master_bar(model),
+        // Sticky Mode Switcher + Live Skode Command Bar
+        div([attribute.class("sk-sticky-bar")], [
           render_mode_switcher(model),
-          // Notification Alert
           render_notification_banner(model),
-          // Universal Live Skode Command Input & Output Terminal
           render_skode_command_entry(model, skode_cmd),
-          // Mode-specific Canvas
-          case model.editor_mode {
-            ModeVoices -> render_voice_studio(model)
-            ModePatterns -> render_pattern_sequencer(model)
-            ModeDelays -> render_delay_matrix(model)
-            ModeMacros -> render_macro_studio(model)
-            ModeKSynth -> render_ksynth_studio(model)
-            ModeAudioMidi -> render_audio_midi_studio(model)
-            ModeFiles -> render_files_studio(model)
-            ModeStreams -> render_streams_studio(model)
-          },
-          // Footer
-          render_studio_footer(model),
-        ],
-      ),
+        ]),
+        // Mode-specific Canvas
+        case model.editor_mode {
+          ModeVoices -> render_voice_studio(model)
+          ModePatterns -> render_pattern_sequencer(model)
+          ModeDelays -> render_delay_matrix(model)
+          ModeMacros -> render_macro_studio(model)
+          ModeKSynth -> render_ksynth_studio(model)
+          ModeAudioMidi -> render_audio_midi_studio(model)
+          ModeFiles -> render_files_studio(model)
+          ModeStreams -> render_streams_studio(model)
+        },
+        // Footer
+        render_studio_footer(model),
+      ]),
     ],
   )
 }

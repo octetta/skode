@@ -73,6 +73,73 @@
     [data-theme="light"] code {
       color: var(--code-color) !important;
     }
+
+    /* Responsive workbench & adaptive layout modes */
+    .sk-shell {
+      max-width: min(96vw, 1680px);
+      margin: 0 auto;
+      padding: 16px 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .sk-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-app);
+      padding-top: 6px;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+    .sk-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    [data-density="roomy"] .sk-cards-grid {
+      grid-template-columns: repeat(auto-fill, minmax(370px, 1fr));
+      gap: 16px;
+    }
+    [data-layout="compact"] .sk-cards-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .sk-workbench {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 1200px) {
+      [data-dock="true"]:not([data-layout="compact"]) .sk-workbench {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 18px;
+        align-items: start;
+      }
+      [data-dock="true"]:not([data-layout="compact"]) .sk-sidebar {
+        position: sticky;
+        top: 126px;
+        max-height: calc(100vh - 142px);
+        overflow-y: auto;
+      }
+    }
+    @media (max-width: 767px) {
+      .sk-shell {
+        padding: 10px 10px;
+      }
+      .sk-cards-grid,
+      [data-density="roomy"] .sk-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (pointer: coarse) {
+      button, select {
+        min-height: 36px;
+      }
+      input[type="range"] {
+        height: 26px;
+      }
+    }
   </style>
   <!-- Load real sk3 C Engine & Skode Command Autocompletion -->
   <script src="./skode_commands.js?v=5.0.2"></script>

@@ -446,6 +446,20 @@ export function send_skode_command(cmd) {
     workletNode.port.postMessage({ type: "cmd", text: cmd });
   }
 
+  // Sync DOM theme immediately even when WASM/Worklet handles the command
+  const trimmedCmd = typeof cmd === "string" ? cmd.trim() : "";
+  if (trimmedCmd === "-light" || trimmedCmd === ".light" || trimmedCmd === "light") {
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.theme = "light";
+      document.body.dataset.theme = "light";
+    }
+  } else if (trimmedCmd === "-dark" || trimmedCmd === ".dark" || trimmedCmd === "dark") {
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.theme = "dark";
+      document.body.dataset.theme = "dark";
+    }
+  }
+
   // 1. Native Pulp C Engine via Emscripten WebAssembly (for logs, queries, and wavetable extraction)
   if (win.Module && typeof win.Module.ccall === "function") {
     ensureWasmStarted();
@@ -743,21 +757,27 @@ export function render_waveform_buffer(canvasId, waveIdx) {
     // Clear background
     ctx.clearRect(0, 0, width, height);
 
+    const cs = getComputedStyle(canvas);
+    const isLight =
+      (canvas.closest && canvas.closest('[data-theme="light"]')) ||
+      document.documentElement.dataset.theme === "light" ||
+      document.body.dataset.theme === "light";
+
     // Background
-    const cardBg = getComputedStyle(document.documentElement).getPropertyValue("--bg-card") || "#161b22";
-    ctx.fillStyle = cardBg.trim();
+    const cardBg = (cs.getPropertyValue("--bg-card") || "").trim() || (isLight ? "#ffffff" : "#161b22");
+    ctx.fillStyle = cardBg;
     ctx.fillRect(0, 0, width, height);
 
     // Center zero crossing axis
-    ctx.strokeStyle = "rgba(144, 176, 255, 0.25)";
+    ctx.strokeStyle = isLight ? "rgba(31, 35, 40, 0.16)" : "rgba(144, 176, 255, 0.25)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, height / 2);
     ctx.lineTo(width, height / 2);
     ctx.stroke();
 
-    // Waveform trace (cyan glow)
-    ctx.strokeStyle = "#00e5ff";
+    // Waveform trace
+    ctx.strokeStyle = isLight ? "#0969da" : "#00e5ff";
     ctx.lineWidth = 2;
     ctx.beginPath();
     const step = width / samples.length;

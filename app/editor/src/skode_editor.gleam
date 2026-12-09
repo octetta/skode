@@ -3824,12 +3824,22 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         ThemeDark -> ThemeLight
         ThemeLight -> ThemeDark
       }
-      let effect =
+      let theme_eff =
         dispatch_skode_effect(case next_theme {
           ThemeDark -> "-dark"
           ThemeLight -> "-light"
         })
-      #(Model(..model, theme: next_theme), effect)
+      let wave_eff =
+        effect.from(fn(_) {
+          list.each(model.all_voices, fn(v) {
+            render_waveform_buffer(
+              "voice-wave-" <> int.to_string(v.id),
+              v.wave_table_index,
+            )
+          })
+          Nil
+        })
+      #(Model(..model, theme: next_theme), effect.batch([theme_eff, wave_eff]))
     }
 
     SubmitAudioList -> {

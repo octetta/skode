@@ -997,7 +997,7 @@ export function export_project_zip(sessionScript) {
 
   const zipData = createStoreZip(filesToZip);
   const blob = new Blob([zipData], { type: "application/zip" });
-  const filename = "pulp-session-" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".zip";
+  const filename = "sk3-session-" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".zip";
 
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

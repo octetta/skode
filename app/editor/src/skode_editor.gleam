@@ -23,6 +23,7 @@ import lustre/element/html.{
 import lustre/event.{
   on_change, on_click, on_input, on_keydown, on_submit, prevent_default,
 }
+import skode
 import skode/delay.{type DelayBus, DelayBus, NativeFloat, Quantized}
 import skode/gen/diff_gen
 import skode/gen/param_gen
@@ -509,7 +510,7 @@ pub fn init(_flags) -> #(Model, Effect(Msg)) {
           raw_cmd: "v0 w 0 f 440 a -6",
           tokens: ["v0", "w0", "f440", "a-6"],
           summary: "Voice 0 initialized (Sine 440Hz)",
-          output: "Pulp Audio Engine initialized • 256 sparse voices ready",
+          output: "sk3 Audio Engine initialized • 256 sparse voices ready",
         ),
       ],
       show_console: False,
@@ -5714,7 +5715,7 @@ pub fn generate_full_session_skode(model: Model) -> String {
   let lines =
     list.append(lines, [
       "# -----------------------------------------------------------------------------",
-      "# Pulp Studio Session Archive",
+      "# sk3 Studio Session Archive",
       "# -----------------------------------------------------------------------------",
       "",
     ])
@@ -10953,7 +10954,7 @@ fn render_studio_header(model: Model) -> Element(Msg) {
               #("margin", "0 0 4px 0"),
             ]),
           ],
-          [text("Pulp Audio Studio Workbench")],
+          [text("sk3 Audio Studio Workbench")],
         ),
         p(
           [
@@ -12235,7 +12236,7 @@ fn render_pattern_sequencer(model: Model) -> Element(Msg) {
                 #("margin-bottom", "6px"),
               ]),
             ],
-            [text("Compiled Pattern Skode (Pulp Sequencer Engine)")],
+            [text("Compiled Pattern Skode (sk3 Sequencer Engine)")],
           ),
           pre(
             [
@@ -12292,7 +12293,7 @@ fn render_delay_matrix(model: Model) -> Element(Msg) {
                 #("color", "#d29922"),
               ]),
             ],
-            [text("4-Bus Delay Matrix (Pulp parts/synth-delay.c)")],
+            [text("4-Bus Delay Matrix (sk3 synth-delay.c)")],
           ),
           div(
             [styles([#("display", "flex"), #("gap", "8px")])],
@@ -13914,7 +13915,7 @@ fn render_audio_midi_studio(model: Model) -> Element(Msg) {
                   [styles([#("font-size", "12px"), #("color", subtle_color)])],
                   [
                     text(
-                      "Pulp hardware audio interface routing via skred_audio_command",
+                      "sk3 hardware audio interface routing via skred_audio_command",
                     ),
                   ],
                 ),
@@ -14689,7 +14690,9 @@ fn render_studio_footer(model: Model) -> Element(Msg) {
     [
       span([], [
         text(
-          "Pulp 0.85.0 Audio Engine • Full 256 Voice Sparse Architecture • Lustre 5.7",
+          "sk3 "
+          <> skode.pulp_version
+          <> " Audio Engine • Full 256 Voice Sparse Architecture • Lustre",
         ),
       ]),
       span([], [
@@ -15112,7 +15115,7 @@ fn render_files_studio(model: Model) -> Element(Msg) {
                 #("margin-bottom", "8px"),
               ]),
             ],
-            [text("💡 Skode / Pulp Virtual Filesystem Reference")],
+            [text("💡 Skode / sk3 Virtual Filesystem Reference")],
           ),
           div(
             [

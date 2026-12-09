@@ -7,7 +7,7 @@ pub type CommandInfo {
   CommandInfo(cmd: String, alt: String, group: String, summary: String)
 }
 
-pub const total_commands = 763
+pub const total_commands = 766
 
 pub const all_commands: List(String) = [
   "%",
@@ -609,7 +609,9 @@ pub const all_commands: List(String) = [
   "scene_now",
   "scene_pause",
   "scene_resume",
+  "scene_show",
   "scene_stop",
+  "scene_text",
   "scope_event",
   "scope_start",
   "scope_status",
@@ -622,6 +624,7 @@ pub const all_commands: List(String) = [
   "skode_load_name",
   "sleep_wait",
   "smoother",
+  "st",
   "stack_clear",
   "stack_drop",
   "stack_dup",

@@ -446,27 +446,6 @@ export function send_skode_command(cmd) {
     workletNode.port.postMessage({ type: "cmd", text: cmd });
   }
 
-  // Auto-release audition note (l1 / T) after attack+decay (+ brief sustain)
-  if (isTrigger && !cmd.includes("l0")) {
-    const trigMatch = cmd.match(/(?:^|\s)v?(\d+)?\s*(?:l1|T)(?:\s|$)/);
-    const v = (trigMatch && trigMatch[1] !== undefined) ? trigMatch[1] : targetVoice;
-    if (!win.__skode_audition_timers) win.__skode_audition_timers = {};
-    if (win.__skode_audition_timers[v]) {
-      clearTimeout(win.__skode_audition_timers[v]);
-    }
-    const holdMs = Math.min(
-      4000,
-      Math.max(
-        450,
-        Math.round((voiceParams.attack + voiceParams.decay) * 1000 + (voiceParams.sustain > 0.001 ? 250 : 50))
-      )
-    );
-    win.__skode_audition_timers[v] = setTimeout(() => {
-      delete win.__skode_audition_timers[v];
-      send_skode_command("v" + v + " l0");
-    }, holdMs);
-  }
-
   // 1. Native Pulp C Engine via Emscripten WebAssembly (for logs, queries, and wavetable extraction)
   if (win.Module && typeof win.Module.ccall === "function") {
     ensureWasmStarted();

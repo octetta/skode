@@ -7830,10 +7830,7 @@ fn render_parameter_inspector(
               button(
                 [
                   on_click(ShiftPinnedPill(card_index, -1)),
-                  attribute.attribute("disabled", case card_index == 0 {
-                    True -> "true"
-                    False -> "false"
-                  }),
+                  attribute.disabled(card_index == 0),
                   attribute.attribute("title", "Move card earlier / left"),
                   styles([
                     #("padding", "4px 8px"),
@@ -7856,13 +7853,7 @@ fn render_parameter_inspector(
               button(
                 [
                   on_click(ShiftPinnedPill(card_index, 1)),
-                  attribute.attribute(
-                    "disabled",
-                    case card_index == total_cards - 1 {
-                      True -> "true"
-                      False -> "false"
-                    },
-                  ),
+                  attribute.disabled(card_index == total_cards - 1),
                   attribute.attribute("title", "Move card later / right"),
                   styles([
                     #("padding", "4px 8px"),
